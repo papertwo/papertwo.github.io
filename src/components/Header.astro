@@ -31,6 +31,26 @@ const nav = [
       <a class="lang-switch" href={otherUrl} title={languages[otherLang]}>
         {languages[otherLang]}
       </a>
+      <button
+        class="theme-toggle"
+        id="theme-toggle"
+        type="button"
+        aria-label="切换主题 / Toggle theme"
+        onclick="toggleTheme()"
+      >
+        <span id="theme-icon">🌙</span>
+      </button>
     </div>
   </div>
 </header>
+
+<script is:inline>
+  // 按钮图标显示「点击后将要切换到的模式」：亮色时显示 🌙，暗色时显示 ☀️
+  window.syncThemeIcon = function () {
+    var icon = document.getElementById('theme-icon');
+    if (!icon || !window.__theme) return;
+    var target = window.__theme === 'dark' ? 'light' : 'dark';
+    icon.textContent = target === 'dark' ? '🌙' : '☀️';
+  };
+  window.syncThemeIcon();
+</script>

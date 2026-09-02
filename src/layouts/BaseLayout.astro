@@ -18,6 +18,27 @@ const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
 <html lang={htmlLang}>
   <head>
     <meta charset="utf-8" />
+    <script is:inline>
+      // 主题初始化：读取上次的选择，没有则跟随系统。
+      // 放在 <head> 里同步执行，确保页面绘制前就已确定主题（避免闪烁）
+      (function () {
+        var saved = null;
+        try { saved = localStorage.getItem('theme'); } catch (e) {}
+        var dark =
+          saved === 'dark' ||
+          (!saved && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var theme = dark ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', theme);
+        window.__theme = theme;
+        window.toggleTheme = function () {
+          var next = window.__theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          try { localStorage.setItem('theme', next); } catch (e) {}
+          window.__theme = next;
+          if (window.syncThemeIcon) window.syncThemeIcon();
+        };
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
