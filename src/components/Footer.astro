@@ -1,0 +1,21 @@
+---
+import { getLangFromUrl, useTranslations } from '../i18n/ui';
+import { profile } from '../data/profile';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="container" style="text-align: center">
+    <p style="margin: 0 0 8px">
+      © {year} {lang === 'zh' ? profile.name : profile.nameEn} · {t('footer.text')}
+    </p>
+    <p style="margin: 0">
+      {profile.socials.map((s) => (
+        <a href={s.url} target="_blank" rel="noopener noreferrer" style="margin: 0 10px">{s.label}</a>
+      ))}
+    </p>
+  </div>
+</footer>

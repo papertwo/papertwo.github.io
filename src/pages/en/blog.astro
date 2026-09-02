@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { getLangFromUrl, useTranslations, type Lang } from '../../i18n/ui';
+import { profile } from '../../data/profile';
+
+const lang: Lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const p = lang === 'en' ? '/en' : '';
+
+const posts = (await getCollection('blog'))
+  .filter((post) => post.data.lang === lang && !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const dateLocale = lang === 'en' ? 'en-US' : 'zh-CN';
+---
+
+<BaseLayout lang={lang} title={`${t('blog.title')} · ${profile.name}`} description={t('blog.subtitle')}>
+  <div class="container">
+    <section class="block">
+      <h1 class="section-title">{t('blog.title')}</h1>
+      <p class="section-sub">{t('blog.subtitle')}</p>
+
+      {posts.length === 0 ? (
+        <p>{t('blog.empty')}</p>
+      ) : (
+        <ul class="post-list">
+          {posts.map((post) => {
+            const slug = post.id.split('/').pop();
+            return (
+              <li>
+                <a href={`${p}/blog/${slug}`}>{post.data.title}</a>
+                <time>{post.data.pubDate.toLocaleDateString(dateLocale)}</time>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  </div>
+</BaseLayout>

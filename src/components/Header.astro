@@ -1,0 +1,36 @@
+---
+import { getLangFromUrl, useTranslations, languages, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+
+const lang: Lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+
+// 中文为默认语言（无前缀），英文加 /en 前缀
+const p = lang === 'en' ? '/en' : '';
+
+// 去掉 /en 前缀后的路径，用于语言切换
+const barePath = Astro.url.pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+const otherLang: Lang = lang === 'zh' ? 'en' : 'zh';
+const otherUrl = otherLang === 'en' ? `/en${barePath}` : barePath;
+
+const pathname = Astro.url.pathname;
+const nav = [
+  { href: p || '/', label: t('nav.home'), active: pathname === '/' || pathname === '/en/' },
+  { href: `${p}/blog`, label: t('nav.blog'), active: pathname.startsWith(`${p}/blog`) },
+  { href: `${p}/cv`, label: t('nav.cv'), active: pathname.startsWith(`${p}/cv`) },
+];
+---
+
+<header class="site-header">
+  <div class="container nav">
+    <a class="brand" href={p || '/'}>{profile.name}</a>
+    <div class="links">
+      {nav.map((item) => (
+        <a class:list={['nav-link', { active: item.active }]} href={item.href}>{item.label}</a>
+      ))}
+      <a class="lang-switch" href={otherUrl} title={languages[otherLang]}>
+        {languages[otherLang]}
+      </a>
+    </div>
+  </div>
+</header>

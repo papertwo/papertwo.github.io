@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getLangFromUrl, useTranslations, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+import { cv } from '../data/cv';
+
+const lang: Lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const name = lang === 'zh' ? profile.name : profile.nameEn;
+---
+
+<BaseLayout lang={lang} title={`${name} · ${t('cv.title')}`}>
+  <div class="container">
+    <div class="cv">
+      <div class="cv-head">
+        <div>
+          <h1>{name}</h1>
+          <p class="cv-role">{profile.role[lang]}</p>
+        </div>
+        <button class="btn no-print" onclick="window.print()">{t('cv.print')}</button>
+      </div>
+
+      <div class="contact-row">
+        <span>✉️ {profile.email}</span>
+        {profile.socials.map((s) => (
+          <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
+        ))}
+      </div>
+
+      <h2>{t('cv.summary')}</h2>
+      <p>{cv.summary[lang]}</p>
+
+      <h2>{t('cv.experience')}</h2>
+      {cv.experience.map((item) => (
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <strong>{item.role[lang]} · {item.org[lang]}</strong>
+            <span class="period">{item.period}</span>
+          </div>
+          <ul>
+            {item.bullets.map((b) => <li>{b[lang]}</li>)}
+          </ul>
+        </div>
+      ))}
+
+      <h2>{t('cv.education')}</h2>
+      {cv.education.map((item) => (
+        <div class="cv-item">
+          <div class="cv-item-head">
+            <strong>{item.role[lang]} · {item.org[lang]}</strong>
+            <span class="period">{item.period}</span>
+          </div>
+        </div>
+      ))}
+
+      <h2>{t('cv.skills')}</h2>
+      <div class="chips">
+        {cv.skills[lang].map((s) => <span class="chip">{s}</span>)}
+      </div>
+    </div>
+  </div>
+</BaseLayout>

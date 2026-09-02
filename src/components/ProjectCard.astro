@@ -1,0 +1,28 @@
+---
+import type { Project, Lang } from '../data/profile';
+
+interface Props {
+  project: Project;
+  lang: Lang;
+}
+
+const { project, lang } = Astro.props;
+---
+
+<article class="card">
+  <h3>{project.title[lang]}</h3>
+  <p>{project.description[lang]}</p>
+  <div class="stack">
+    {project.stack.map((s) => <span>{s}</span>)}
+  </div>
+  <div class="links">
+    {project.repo && (
+      <a href={project.repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    )}
+    {project.demo && (
+      <a href={project.demo} target="_blank" rel="noopener noreferrer">
+        {lang === 'zh' ? '在线演示' : 'Live demo'} ↗
+      </a>
+    )}
+  </div>
+</article>
