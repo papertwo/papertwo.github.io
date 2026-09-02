@@ -6,7 +6,7 @@ import { defineConfig } from 'astro/config';
 //       如果是普通仓库（项目页，如 https://yourname.github.io/my-site），改成 '/my-site'
 export default defineConfig({
   site: 'https://papertwo.github.io',
-  base: '/wxw.github.io',
+  base: '/',
   i18n: {
     defaultLocale: 'zh',
     locales: ['zh', 'en'],
