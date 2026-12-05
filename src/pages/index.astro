@@ -1,55 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import ProjectCard from '../components/ProjectCard.astro';
-import { getLangFromUrl, useTranslations, type Lang } from '../i18n/ui';
+import BlogLanding from '../components/BlogLanding.astro';
 import { profile } from '../data/profile';
+import { useTranslations } from '../i18n/ui';
 
-const lang: Lang = getLangFromUrl(Astro.url);
+const lang = 'zh';
 const t = useTranslations(lang);
-const name = lang === 'zh' ? profile.name : profile.nameEn;
-const p = lang === 'en' ? '/en' : '';
 ---
 
-<BaseLayout lang={lang} title={`${name} · ${t('siteTitle')}`} description={t('siteDesc')}>
-  <div class="container">
-    <!-- 个人简介 -->
-    <section class="hero">
-      <div class="avatar">{profile.avatarText}</div>
-      <div>
-        <h1 class="name">{name}</h1>
-        <p class="role">{profile.role[lang]}</p>
-        <p class="tagline">{profile.tagline[lang]}</p>
-        <p class="meta">📍 {profile.location[lang]} · ✉️ {profile.email}</p>
-        <div>
-          <a class="btn" href="#projects">{t('hero.cta.projects')}</a>
-          <a class="btn ghost" href={`${p}/blog`}>{t('hero.cta.blog')}</a>
-        </div>
-        <p class="socials" style="margin-top: 18px">
-          {profile.socials.map((s) => (
-            <a href={s.url} target="_blank" rel="noopener noreferrer">{s.label}</a>
-          ))}
-        </p>
-      </div>
-    </section>
-
-    <!-- 关于我 + 技能 -->
-    <section class="block" id="about">
-      <h2 class="section-title">{t('about.title')}</h2>
-      <p>{profile.about[lang]}</p>
-      <div class="chips">
-        {profile.skills[lang].map((s) => <span class="chip">{s}</span>)}
-      </div>
-    </section>
-
-    <!-- 项目作品 -->
-    <section class="block" id="projects">
-      <h2 class="section-title">{t('projects.title')}</h2>
-      <p class="section-sub">{t('projects.subtitle')}</p>
-      <div class="grid-projects">
-        {profile.projects.map((project) => (
-          <ProjectCard project={project} lang={lang} />
-        ))}
-      </div>
-    </section>
-  </div>
+<BaseLayout lang={lang} title={`${profile.name} · ${t('siteTitle')}`} description={t('siteDesc')}>
+  <BlogLanding lang={lang} />
 </BaseLayout>

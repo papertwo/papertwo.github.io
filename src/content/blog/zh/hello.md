@@ -4,6 +4,10 @@ description: 第一篇示例文章，用来演示博客功能
 pubDate: 2025-01-06
 lang: zh
 tags: [astro, 个人站]
+collection:
+  name: 博客搭建手记
+  slug: build-a-blog
+  order: 1
 ---
 
 欢迎来到我的博客！这是一篇用 Astro 内容集合写成的示例文章。

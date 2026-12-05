@@ -4,6 +4,10 @@ description: A sample post to demonstrate the blog feature
 pubDate: 2025-01-06
 lang: en
 tags: [astro, personal-site]
+collection:
+  name: Building This Blog
+  slug: build-a-blog
+  order: 1
 ---
 
 Welcome to my blog! This is a sample post written with Astro content collections.

@@ -15,15 +15,25 @@ const otherUrl = otherLang === 'en' ? `/en${barePath}` : barePath;
 
 const pathname = Astro.url.pathname;
 const nav = [
-  { href: p || '/', label: t('nav.home'), active: pathname === '/' || pathname === '/en/' },
-  { href: `${p}/blog`, label: t('nav.blog'), active: pathname.startsWith(`${p}/blog`) },
+  {
+    href: p ? `${p}/` : '/',
+    label: t('nav.blog'),
+    active:
+      pathname === '/' ||
+      pathname === '/en/' ||
+      pathname.startsWith(`${p}/blog`) ||
+      pathname.startsWith(`${p}/collections`),
+  },
+  { href: `${p}/about`, label: t('nav.about'), active: pathname.startsWith(`${p}/about`) },
   { href: `${p}/cv`, label: t('nav.cv'), active: pathname.startsWith(`${p}/cv`) },
 ];
 ---
 
 <header class="site-header">
   <div class="container nav">
-    <a class="brand" href={p || '/'}>{profile.name}</a>
+    <a class="brand" href={p ? `${p}/` : '/'}>
+      {lang === 'en' ? profile.nameEn : profile.name}<span> / BLOG</span>
+    </a>
     <div class="links">
       {nav.map((item) => (
         <a class:list={['nav-link', { active: item.active }]} href={item.href}>{item.label}</a>

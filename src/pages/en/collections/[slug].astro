@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { useTranslations } from '../../../i18n/ui';
+import { profile } from '../../../data/profile';
+
+export async function getStaticPaths() {
+  const posts = (await getCollection('blog')).filter(
+    (post) => post.data.lang === 'en' && !post.data.draft && post.data.collection
+  );
+  const grouped = new Map<string, typeof posts>();
+  for (const post of posts) {
+    const slug = post.data.collection!.slug;
+    grouped.set(slug, [...(grouped.get(slug) ?? []), post]);
+  }
+  return [...grouped.entries()].map(([slug, collectionPosts]) => ({
+    params: { slug },
+    props: {
+      name: collectionPosts[0].data.collection!.name,
+      posts: collectionPosts.sort((a, b) =>
+        (a.data.collection!.order ?? Number.MAX_SAFE_INTEGER) -
+        (b.data.collection!.order ?? Number.MAX_SAFE_INTEGER) ||
+        a.data.pubDate.valueOf() - b.data.pubDate.valueOf()
+      ),
+    },
+  }));
+}
+
+const { name, posts } = Astro.props;
+const t = useTranslations('en');
+---
+
+<BaseLayout lang="en" title={`${name} · ${profile.nameEn}`} description={`${name} article collection`}>
+  <div class="container collection-page">
+    <a class="text-link collection-back" href="/en/blog">← {t('blog.backToBlog')}</a>
+    <p class="eyebrow">{t('blog.collection')}</p>
+    <h1>{name}</h1>
+    <p class="collection-count">{posts.length} {t('blog.posts')}</p>
+
+    <ol class="collection-post-list">
+      {posts.map((post, index) => (
+        <li>
+          <span class="collection-order">{String(index + 1).padStart(2, '0')}</span>
+          <a href={`/en/blog/${post.id.split('/').pop()}`}>
+            <div>
+              <h2>{post.data.title}</h2>
+              {post.data.description && <p>{post.data.description}</p>}
+            </div>
+            <time>{post.data.pubDate.toLocaleDateString('en-US')}</time>
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</BaseLayout>

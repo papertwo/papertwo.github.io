@@ -1,0 +1,112 @@
+---
+import { getCollection } from 'astro:content';
+import { useTranslations, type Lang } from '../i18n/ui';
+import { profile } from '../data/profile';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+const p = lang === 'en' ? '/en' : '';
+const name = lang === 'en' ? profile.nameEn : profile.name;
+const dateLocale = lang === 'en' ? 'en-US' : 'zh-CN';
+const posts = (await getCollection('blog'))
+  .filter((post) => post.data.lang === lang && !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const [featuredPost, ...morePosts] = posts;
+const postUrl = (id: string) => `${p}/blog/${id.split('/').pop()}`;
+---
+
+<main class="blog-home">
+  <section class="blog-masthead container">
+    <div class="masthead-copy">
+      <p class="eyebrow">{t('home.kicker')}</p>
+      <h1>{t('home.headline')}</h1>
+      <p class="masthead-intro">{t('home.intro')}</p>
+      <div class="masthead-actions">
+        <a class="btn" href="#latest">{t('home.startReading')}</a>
+        <a class="text-link" href={`${p}/about`}>{t('nav.about')} <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="masthead-note" aria-label={t('home.blogNote')}>
+      <span class="note-mark">“</span>
+      <p>{t('home.blogNote')}</p>
+      <span class="note-author">— {name}</span>
+    </div>
+  </section>
+
+  <div class="container blog-home-content">
+    <section id="latest" class="latest-section">
+      <div class="section-heading-row">
+        <div>
+          <p class="eyebrow">{t('home.latestKicker')}</p>
+          <h2>{t('home.latest')}</h2>
+        </div>
+        <a class="text-link desktop-link" href={`${p}/blog`}>{t('home.allPosts')} <span aria-hidden="true">→</span></a>
+      </div>
+
+      {featuredPost ? (
+        <article class="featured-post">
+          <a class="featured-post-link" href={postUrl(featuredPost.id)}>
+            <div class="post-meta">
+              <time datetime={featuredPost.data.pubDate.toISOString()}>
+                {featuredPost.data.pubDate.toLocaleDateString(dateLocale, {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
+              </time>
+              <span>{t('home.featured')}</span>
+            </div>
+            {featuredPost.data.collection && (
+              <span class="collection-label">
+                {t('blog.collection')} · {featuredPost.data.collection.name}
+              </span>
+            )}
+            <h2>{featuredPost.data.title}</h2>
+            {featuredPost.data.description && <p>{featuredPost.data.description}</p>}
+            {featuredPost.data.tags && (
+              <div class="post-tags">
+                {featuredPost.data.tags.map((tag) => <span>#{tag}</span>)}
+              </div>
+            )}
+            <span class="read-more">{t('home.readPost')} <span aria-hidden="true">→</span></span>
+          </a>
+        </article>
+      ) : (
+        <div class="empty-state">{t('blog.empty')}</div>
+      )}
+
+      {morePosts.length > 0 && (
+        <div class="post-card-grid">
+          {morePosts.slice(0, 4).map((post) => (
+            <article class="post-card">
+              <a href={postUrl(post.id)}>
+                <time datetime={post.data.pubDate.toISOString()}>
+                  {post.data.pubDate.toLocaleDateString(dateLocale)}
+                </time>
+                <h3>{post.data.title}</h3>
+                {post.data.description && <p>{post.data.description}</p>}
+                <span class="read-more">{t('home.readPost')} <span aria-hidden="true">→</span></span>
+              </a>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <a class="text-link mobile-all-posts" href={`${p}/blog`}>{t('home.allPosts')} <span aria-hidden="true">→</span></a>
+    </section>
+
+    <aside class="author-strip">
+      <div class="avatar avatar-small">{profile.avatarText}</div>
+      <div>
+        <p class="eyebrow">{t('home.authorKicker')}</p>
+        <h2>{name}</h2>
+        <p>{profile.tagline[lang]}</p>
+      </div>
+      <a class="btn ghost" href={`${p}/about`}>{t('home.aboutCta')}</a>
+    </aside>
+  </div>
+</main>
