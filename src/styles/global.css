@@ -13,6 +13,9 @@
   --font: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
     "Microsoft YaHei", sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --ambient-primary: 37, 99, 235;
+  --ambient-secondary: 99, 102, 241;
+  --ambient-rose: 202, 103, 137;
 }
 
 /* 手动选择深色：切换按钮会给 <html> 加上 data-theme="dark" */
@@ -26,6 +29,9 @@
   --accent-soft: #1d2942;
   --border: #262c35;
   --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --ambient-primary: 110, 168, 254;
+  --ambient-secondary: 129, 140, 248;
+  --ambient-rose: 244, 154, 183;
 }
 
 /* 首次访问/无 JS 时的兜底：跟随系统深色模式 */
@@ -40,6 +46,9 @@
     --accent-soft: #1d2942;
     --border: #262c35;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --ambient-primary: 110, 168, 254;
+    --ambient-secondary: 129, 140, 248;
+    --ambient-rose: 244, 154, 183;
   }
 }
 
@@ -58,6 +67,131 @@ body {
   font-family: var(--font);
   line-height: 1.7;
   -webkit-font-smoothing: antialiased;
+}
+
+/* ---------- ambient pointer interaction ---------- */
+.ambient-interaction {
+  --pointer-x: 50vw;
+  --pointer-y: 35vh;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  isolation: isolate;
+}
+.ambient-glow {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      310px circle at var(--pointer-x) var(--pointer-y),
+      rgba(var(--ambient-primary), 0.105) 0%,
+      rgba(var(--ambient-secondary), 0.055) 34%,
+      rgba(var(--ambient-primary), 0.018) 58%,
+      transparent 74%
+    );
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+.ambient-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(rgba(var(--ambient-primary), 0.2) 0.6px, transparent 0.7px),
+    radial-gradient(rgba(var(--ambient-secondary), 0.12) 0.5px, transparent 0.65px);
+  background-position: 0 0, 5px 7px;
+  background-size: 11px 11px, 13px 13px;
+  opacity: 0.16;
+  mask-image: radial-gradient(
+    230px circle at var(--pointer-x) var(--pointer-y),
+    #000,
+    transparent 76%
+  );
+}
+.ambient-interaction.is-active .ambient-glow {
+  opacity: 1;
+}
+.ambient-interaction.is-reading .ambient-glow {
+  opacity: 0.48;
+}
+.ambient-whisper {
+  --reveal: 0;
+  position: absolute;
+  display: none;
+  width: 150px;
+  color: rgba(var(--ambient-primary), calc(0.025 + var(--reveal) * 0.38));
+  font-family: var(--mono);
+  opacity: calc(0.22 + var(--reveal) * 0.78);
+  transform: translate3d(0, calc((1 - var(--reveal)) * 5px), 0);
+  transition: color 0.22s ease, opacity 0.22s ease;
+}
+.ambient-whisper span,
+.ambient-whisper strong {
+  display: block;
+}
+.ambient-whisper span {
+  font-size: 0.58rem;
+  letter-spacing: 0.13em;
+}
+.ambient-whisper strong {
+  margin-top: 7px;
+  font-size: 0.67rem;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: 0.06em;
+}
+.ambient-whisper::before {
+  content: "";
+  display: block;
+  width: calc(18px + var(--reveal) * 28px);
+  height: 1px;
+  margin-bottom: 9px;
+  background: currentColor;
+  transition: width 0.3s ease;
+}
+.ambient-whisper-one {
+  top: 24vh;
+  right: 2.4vw;
+}
+.ambient-whisper-two {
+  bottom: 17vh;
+  left: 2.4vw;
+}
+.ambient-particles {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+body > main,
+body > .container,
+body > footer.site-footer {
+  position: relative;
+  z-index: 1;
+}
+
+@media (min-width: 1120px) and (pointer: fine) {
+  .ambient-whisper {
+    display: block;
+  }
+}
+
+@media (pointer: coarse) {
+  .ambient-glow,
+  .ambient-whisper {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient-interaction {
+    display: none;
+  }
 }
 
 a {

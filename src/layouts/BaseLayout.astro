@@ -1,6 +1,7 @@
 ---
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import AmbientInteraction from '../components/AmbientInteraction.astro';
 import favicon from '../assets/favicon.svg';
 import '../styles/global.css';
 
@@ -46,6 +47,7 @@ const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
     <meta name="generator" content={Astro.generator} />
   </head>
   <body>
+    <AmbientInteraction lang={lang} />
     <Header />
     <slot />
     <Footer />
