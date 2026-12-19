@@ -228,11 +228,13 @@ function run(command, args, options = {}) {
 }
 
 async function gitState() {
-  const [statusResult, branchResult, remoteResult, logResult] = await Promise.all([
+  const [statusResult, branchResult, remoteResult, logResult, nameResult, emailResult] = await Promise.all([
     run('git', ['status', '--porcelain=v1', '-z'], { preserveStdout: true }),
     run('git', ['branch', '--show-current']),
     run('git', ['remote', 'get-url', 'origin']),
     run('git', ['log', '-1', '--pretty=%h|%s|%cI']),
+    run('git', ['config', 'user.name']),
+    run('git', ['config', 'user.email']),
   ]);
   const entries = statusResult.stdout.split('\0').filter(Boolean);
   const files = [];
@@ -248,7 +250,13 @@ async function gitState() {
     files.push({ status, path });
   }
   const [hash = '', subject = '', date = ''] = logResult.stdout.split('|');
-  return { branch: branchResult.stdout, remote: remoteResult.stdout, files, lastCommit: { hash, subject, date } };
+  return {
+    branch: branchResult.stdout,
+    remote: remoteResult.stdout,
+    files,
+    identity: { name: nameResult.stdout, email: emailResult.stdout },
+    lastCommit: { hash, subject, date },
+  };
 }
 
 async function statePayload() {
@@ -340,8 +348,17 @@ async function publish(body) {
   const files = Array.isArray(body.files) ? body.files : [];
   if (!message || message.length > 120) throw new Error('请输入 1–120 字的提交说明');
   if (!files.length) throw new Error('请选择要发布的文件');
+  const identity = await gitState();
+  if (!identity.identity.name || !identity.identity.email) {
+    return { ok: false, stage: 'identity', output: '尚未设置 Git 提交者名称和邮箱。请先在发布页点击“设置”，填写后保存到本仓库，再重新发布。' };
+  }
   for (const file of files) {
-    if (typeof file !== 'string' || file.includes('..') || file.startsWith('/') || file === 'BLOG_MAINTENANCE_GUIDE.md' || file.startsWith('.git')) throw new Error(`不能发布文件：${file}`);
+    const gitInternalPath = typeof file === 'string' && (
+      file === '.git' || file.startsWith('.git/') || file.includes('/.git/') || file.endsWith('/.git')
+    );
+    if (typeof file !== 'string' || file.split('/').includes('..') || file.startsWith('/') || file === 'BLOG_MAINTENANCE_GUIDE.md' || gitInternalPath) {
+      throw new Error(`不能发布文件：${file}`);
+    }
   }
   const currentFiles = new Set((await gitState()).files.map((file) => file.path));
   const missingFiles = files.filter((file) => !currentFiles.has(file));
@@ -354,7 +371,13 @@ async function publish(body) {
   const add = await run('git', ['add', '--', ...files]);
   if (add.code !== 0) return { ok: false, stage: 'add', output: `${add.stdout}\n${add.stderr}`.trim() };
   const commit = await run('git', ['commit', '-m', message]);
-  if (commit.code !== 0) return { ok: false, stage: 'commit', output: `${commit.stdout}\n${commit.stderr}`.trim() };
+  if (commit.code !== 0) {
+    const unstage = await run('git', ['restore', '--staged', '--', ...files]);
+    const cleanup = unstage.code === 0
+      ? '\n\n工作台已将本次暂存的文件移回普通改动，文件内容保留。'
+      : `\n\n自动清理暂存区失败：${unstage.stderr || unstage.stdout}`;
+    return { ok: false, stage: 'commit', output: `${commit.stdout}\n${commit.stderr}${cleanup}`.trim() };
+  }
   const pull = await run('git', ['pull', '--rebase', '--autostash', 'origin', 'main']);
   if (pull.code !== 0) return { ok: false, stage: 'pull', output: `${pull.stdout}\n${pull.stderr}`.trim() };
   const push = await run('git', ['push', 'origin', 'main']);
@@ -396,6 +419,27 @@ async function handleApi(req, res, pathname) {
     if (req.method === 'POST' && pathname === '/api/build') {
       const result = await run(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', 'build']);
       return send(res, result.code === 0 ? 200 : 422, { ok: result.code === 0, output: `${result.stdout}\n${result.stderr}`.trim() });
+    }
+    if (req.method === 'PUT' && pathname === '/api/git-identity') {
+      const name = String(body.name || '').trim();
+      const email = String(body.email || '').trim();
+      if (!name || name.length > 100) throw new Error('提交者名称不能为空且不能超过 100 个字符');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) throw new Error('请输入有效的提交者邮箱');
+      const setName = await run('git', ['config', 'user.name', name]);
+      if (setName.code !== 0) throw new Error(setName.stderr || '无法保存提交者名称');
+      const setEmail = await run('git', ['config', 'user.email', email]);
+      if (setEmail.code !== 0) throw new Error(setEmail.stderr || '无法保存提交者邮箱');
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && pathname === '/api/unstage') {
+      const files = Array.isArray(body.files) ? body.files : [];
+      if (!files.length) throw new Error('请选择需要取消暂存的文件');
+      const current = new Map((await gitState()).files.map((file) => [file.path, file.status]));
+      const invalid = files.filter((file) => !current.has(file) || current.get(file)[0] === ' ');
+      if (invalid.length) throw new Error(`这些文件当前没有已暂存改动：${invalid.join(', ')}`);
+      const result = await run('git', ['restore', '--staged', '--', ...files]);
+      if (result.code !== 0) throw new Error(result.stderr || '取消暂存失败');
+      return send(res, 200, { ok: true });
     }
     if (req.method === 'POST' && pathname === '/api/publish') {
       const result = await publish(body);

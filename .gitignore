@@ -19,3 +19,6 @@ pnpm-debug.log*
 .DS_Store
 
 BLOG_MAINTENANCE_GUIDE.md
+
+# Local blog studio runtime data (trash, logs and process state)
+.blog-studio/

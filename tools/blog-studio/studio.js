@@ -84,6 +84,7 @@ function renderAll() {
   renderCollections();
   renderProfile();
   renderChanges();
+  renderIdentity();
 }
 
 function renderDashboard() {
@@ -311,6 +312,16 @@ function renderChanges() {
   const files = state.git.files;
   $('#change-list').innerHTML = files.length ? files.map((file) => `
     <label class="change-item"><input type="checkbox" value="${escapeHtml(file.path)}" checked /><span class="change-code">${escapeHtml(file.status.trim() || 'M')}</span><span class="change-path" title="${escapeHtml(file.path)}">${escapeHtml(file.path)}</span></label>`).join('') : '<p class="form-help">没有待发布的文件，工作区很干净。</p>';
+  $('#unstage-button').classList.toggle('hidden', !files.some((file) => file.status[0] !== ' '));
+}
+
+function renderIdentity() {
+  const identity = state.git.identity || { name: '', email: '' };
+  $('#identity-status').textContent = identity.name && identity.email
+    ? `${identity.name} · ${identity.email}`
+    : '尚未配置名称和邮箱，首次发布前需要设置';
+  $('#identity-name').value = identity.name;
+  $('#identity-email').value = identity.email;
 }
 
 async function runBuild() {
@@ -391,6 +402,28 @@ async function pushExisting() {
   } finally {
     button.disabled = false;
   }
+}
+
+async function saveIdentity(event) {
+  event.preventDefault();
+  try {
+    await api('/api/git-identity', { method: 'PUT', body: JSON.stringify({ name: $('#identity-name').value, email: $('#identity-email').value }) });
+    $('#identity-form').classList.add('hidden');
+    toast('Git 提交者信息已保存到本仓库');
+    await reload({ quiet: true });
+  } catch (error) { toast(error.message, 'error'); }
+}
+
+async function unstageSelected() {
+  const selected = $$('#change-list input:checked').map((input) => input.value);
+  const staged = selected.filter((path) => state.git.files.find((file) => file.path === path)?.status[0] !== ' ');
+  if (!staged.length) return toast('请选择至少一个已暂存文件', 'error');
+  if (!(await confirmAction('取消这些文件的暂存？', `会将 ${staged.length} 个文件移回普通改动，文件内容不会删除。`))) return;
+  try {
+    await api('/api/unstage', { method: 'POST', body: JSON.stringify({ files: staged }) });
+    toast('已取消暂存，文件内容保留');
+    await reload({ quiet: true });
+  } catch (error) { toast(error.message, 'error'); }
 }
 
 function confirmAction(title, message) {
@@ -496,6 +529,9 @@ $('#reload-git').addEventListener('click', () => reload());
 $('#run-build').addEventListener('click', runBuild);
 $('#publish-button').addEventListener('click', publish);
 $('#push-button').addEventListener('click', pushExisting);
+$('#edit-identity').addEventListener('click', () => $('#identity-form').classList.toggle('hidden'));
+$('#identity-form').addEventListener('submit', saveIdentity);
+$('#unstage-button').addEventListener('click', unstageSelected);
 $('#preview-post').addEventListener('click', async () => {
   try {
     await api('/api/preview', { method: 'POST', body: '{}' });
