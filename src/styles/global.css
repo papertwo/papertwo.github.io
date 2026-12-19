@@ -598,6 +598,12 @@ p.section-sub {
   font-family: var(--mono);
   font-size: 0.76rem;
 }
+.post-card .collection-label {
+  align-self: flex-start;
+  margin: 12px 0 0;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+}
 .post-card h3 {
   margin: 12px 0 8px;
   font-size: 1.25rem;

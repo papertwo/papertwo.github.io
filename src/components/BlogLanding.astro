@@ -87,6 +87,9 @@ const postUrl = (id: string) => `${p}/blog/${id.split('/').pop()}`;
                 <time datetime={post.data.pubDate.toISOString()}>
                   {post.data.pubDate.toLocaleDateString(dateLocale)}
                 </time>
+                {post.data.collection && (
+                  <span class="collection-label">{t('blog.collection')} · {post.data.collection.name}</span>
+                )}
                 <h3>{post.data.title}</h3>
                 {post.data.description && <p>{post.data.description}</p>}
                 <span class="read-more">{t('home.readPost')} <span aria-hidden="true">→</span></span>
