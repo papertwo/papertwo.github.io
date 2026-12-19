@@ -1,3 +1,5 @@
+import site from '../data/site.json';
+
 export const languages = { zh: '中文', en: 'English' } as const;
 
 export const defaultLang = 'zh' as const;
@@ -11,11 +13,11 @@ export const ui = {
     'nav.blog': '博客',
     'nav.about': '关于',
     'nav.cv': '简历',
-    'home.kicker': 'PAPER TWO · 个人博客',
-    'home.headline': '写下思考，留下实践。',
-    'home.intro': '关于 Web 开发、工程化与产品实践的长期笔记，也记录那些值得反复琢磨的日常想法。',
+    'home.kicker': site.identity.zh,
+    'home.headline': site.headline.zh,
+    'home.intro': site.intro.zh,
     'home.startReading': '开始阅读',
-    'home.blogNote': '把解决问题的过程写下来，让一次经验拥有更长的生命。',
+    'home.blogNote': site.quote.zh,
     'home.latestKicker': 'LATEST WRITING',
     'home.latest': '最近更新',
     'home.featured': '最新文章',
@@ -52,11 +54,11 @@ export const ui = {
     'nav.blog': 'Blog',
     'nav.about': 'About',
     'nav.cv': 'CV',
-    'home.kicker': 'PAPER TWO · PERSONAL BLOG',
-    'home.headline': 'Think clearly. Build thoughtfully.',
-    'home.intro': 'An evolving notebook on web development, engineering and product craft, with occasional thoughts worth keeping.',
+    'home.kicker': site.identity.en,
+    'home.headline': site.headline.en,
+    'home.intro': site.intro.en,
     'home.startReading': 'Start reading',
-    'home.blogNote': 'Write down how a problem was solved, and one experience can keep giving.',
+    'home.blogNote': site.quote.en,
     'home.latestKicker': 'LATEST WRITING',
     'home.latest': 'Latest posts',
     'home.featured': 'Featured',

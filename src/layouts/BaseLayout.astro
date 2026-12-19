@@ -3,6 +3,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import AmbientInteraction from '../components/AmbientInteraction.astro';
 import favicon from '../assets/favicon.svg';
+import site from '../data/site.json';
 import '../styles/global.css';
 
 interface Props {
@@ -16,7 +17,7 @@ const htmlLang = lang === 'en' ? 'en' : 'zh-CN';
 ---
 
 <!doctype html>
-<html lang={htmlLang}>
+<html lang={htmlLang} style={`--studioAccent:${site.appearance.accent};--studioAccentDark:${site.appearance.accentDark};--studioRadius:${site.appearance.radius}px;--studioContentWidth:${site.appearance.contentWidth}px`}>
   <head>
     <meta charset="utf-8" />
     <script is:inline>

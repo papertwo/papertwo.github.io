@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <title>PaperTwo 博客工作台</title>
+    <link rel="stylesheet" href="studio.css" />
+  </head>
+  <body>
+    <script id="studio-token" type="application/json">"__STUDIO_TOKEN__"</script>
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark">P</span><div><strong>博客工作台</strong><small>LOCAL STUDIO</small></div></div>
+      <nav id="nav">
+        <button class="nav-item active" data-view="dashboard"><span>⌂</span>总览</button>
+        <button class="nav-item" data-view="posts"><span>✎</span>文章</button>
+        <button class="nav-item" data-view="collections"><span>▤</span>合集</button>
+        <button class="nav-item" data-view="profile"><span>◎</span>个人页面</button>
+        <button class="nav-item" data-view="publish"><span>↑</span>发布</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <span class="local-dot"></span>仅在本机运行
+        <a href="http://127.0.0.1:4321/" target="_blank" rel="noopener">打开博客预览 ↗</a>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div><p id="breadcrumb">博客工作台 / 总览</p><h1 id="view-title">早上好，开始创作吧</h1></div>
+        <div class="top-actions"><span id="save-state" class="save-state">已同步</span><button id="refresh" class="icon-btn" title="刷新数据">↻</button><button class="primary" data-action="new-post">＋ 新建文章</button></div>
+      </header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="stat-grid">
+          <article class="stat-card"><span>文章总数</span><strong id="stat-posts">—</strong><small id="stat-published">正在读取</small></article>
+          <article class="stat-card"><span>草稿</span><strong id="stat-drafts">—</strong><small>不会出现在公开博客</small></article>
+          <article class="stat-card"><span>合集</span><strong id="stat-collections">—</strong><small>中英文分别统计</small></article>
+          <article class="stat-card"><span>待发布改动</span><strong id="stat-changes">—</strong><small>Git 工作区状态</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <section class="panel"><div class="panel-head"><div><p class="eyebrow">RECENT WRITING</p><h2>最近编辑</h2></div><button class="text-btn" data-go="posts">全部文章 →</button></div><div id="recent-posts" class="recent-list"></div></section>
+          <section class="panel quick-panel"><div class="panel-head"><div><p class="eyebrow">QUICK START</p><h2>快捷操作</h2></div></div><button data-action="new-post"><span>✎</span><div><strong>写一篇新文章</strong><small>创建中文或英文 Markdown</small></div><b>→</b></button><button data-go="profile"><span>◎</span><div><strong>更新个人页面</strong><small>简介、项目与视觉主题</small></div><b>→</b></button><button data-go="publish"><span>↑</span><div><strong>检查并发布</strong><small>构建、提交并推送到 GitHub</small></div><b>→</b></button></section>
+        </div>
+        <section class="panel git-summary"><div><p class="eyebrow">VERSION CONTROL</p><h2>版本状态</h2><p id="git-summary-text">正在读取 Git 状态…</p></div><button class="secondary" data-go="publish">查看待发布内容</button></section>
+      </section>
+
+      <section class="view" id="view-posts">
+        <div class="split-layout">
+          <aside class="post-library panel">
+            <div class="library-tools"><input id="post-search" type="search" placeholder="搜索标题、标签…" /><div class="segmented"><button class="active" data-filter="all">全部</button><button data-filter="zh">中文</button><button data-filter="en">EN</button><button data-filter="draft">草稿</button></div></div>
+            <div id="post-list" class="post-list-studio"></div>
+          </aside>
+          <section class="editor panel" id="editor-empty"><div class="empty-editor"><span>✎</span><h2>选择文章，或开始新的创作</h2><p>左侧列出所有中英文文章，修改后保存即可在预览站点看到效果。</p><button class="primary" data-action="new-post">新建文章</button></div></section>
+          <form class="editor panel hidden" id="post-editor">
+            <div class="editor-head"><div><p class="eyebrow" id="editor-mode">EDITING POST</p><h2 id="editor-heading">编辑文章</h2></div><div class="editor-actions"><button type="button" class="danger-text" id="trash-post">移到回收区</button><button type="button" class="secondary" id="preview-post">预览</button><button type="submit" class="primary">保存文章</button></div></div>
+            <input id="post-original-id" type="hidden" />
+            <div class="form-grid cols-2"><label><span>文章标题 *</span><input id="post-title" required /></label><label><span>文件名 / URL *</span><div class="slug-input"><span>/blog/</span><input id="post-slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*" /></div></label></div>
+            <label><span>摘要</span><textarea id="post-description" rows="2" placeholder="用一两句话介绍这篇文章"></textarea></label>
+            <div class="form-grid cols-3"><label><span>语言</span><select id="post-lang"><option value="zh">中文</option><option value="en">English</option></select></label><label><span>发布日期</span><input id="post-date" type="date" required /></label><label><span>状态</span><select id="post-draft"><option value="false">公开发布</option><option value="true">保存为草稿</option></select></label></div>
+            <label><span>标签 <small>用逗号分隔</small></span><input id="post-tags" placeholder="Astro, 随笔, 工程化" /></label>
+            <fieldset><legend>文章合集（可选）</legend><div class="form-grid cols-3"><label><span>选择已有合集</span><select id="post-collection-select"><option value="">不加入合集</option></select></label><label><span>合集名称</span><input id="post-collection-name" /></label><label><span>篇章顺序</span><input id="post-collection-order" type="number" min="1" /></label></div><label><span>合集链接</span><input id="post-collection-slug" pattern="[a-z0-9]+(?:-[a-z0-9]+)*" placeholder="例如 build-a-blog" /></label></fieldset>
+            <div class="markdown-head"><div><span>正文 Markdown *</span><small id="word-count">0 字</small></div><div class="toolbar"><button type="button" data-md="heading" title="标题">H2</button><button type="button" data-md="bold" title="加粗"><b>B</b></button><button type="button" data-md="italic" title="斜体"><i>I</i></button><button type="button" data-md="link" title="链接">↗</button><button type="button" data-md="quote" title="引用">❞</button><button type="button" data-md="code" title="代码">&lt;/&gt;</button><label class="upload-btn" title="上传图片">图片<input id="image-upload" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml" /></label></div></div>
+            <textarea id="post-body" class="markdown-editor" required spellcheck="true" placeholder="从这里开始写正文…"></textarea>
+          </form>
+        </div>
+      </section>
+
+      <section class="view" id="view-collections">
+        <div class="section-intro"><div><p class="eyebrow">SERIES</p><h2>文章合集</h2><p>合集由文章自动组成。在这里统一修改合集名称或链接；篇章顺序可在文章编辑器中调整。</p></div></div>
+        <div id="collection-grid" class="collection-grid-studio"></div>
+        <div id="collection-empty" class="panel empty-block hidden"><h2>还没有合集</h2><p>编辑文章时填写合集信息，工作台会自动在这里归类。</p><button class="primary" data-action="new-post">新建第一篇合集文章</button></div>
+      </section>
+
+      <section class="view" id="view-profile">
+        <div class="profile-tabs"><button class="active" data-profile-tab="basic">基础资料</button><button data-profile-tab="projects">项目与社交</button><button data-profile-tab="cv">简历</button><button data-profile-tab="appearance">首页与外观</button></div>
+        <form id="profile-basic" class="panel profile-pane active">
+          <div class="panel-head"><div><p class="eyebrow">ABOUT YOU</p><h2>基础资料</h2></div><button class="primary" type="submit">保存资料</button></div>
+          <div class="form-grid cols-3"><label><span>中文姓名</span><input id="profile-name" required /></label><label><span>英文姓名</span><input id="profile-name-en" required /></label><label><span>头像文字</span><input id="profile-avatar" maxlength="2" /></label></div>
+          <div class="bilingual"><h3>身份定位</h3><label><span>中文</span><input id="profile-role-zh" /></label><label><span>English</span><input id="profile-role-en" /></label></div>
+          <div class="bilingual"><h3>一句话介绍</h3><label><span>中文</span><textarea id="profile-tagline-zh" rows="2"></textarea></label><label><span>English</span><textarea id="profile-tagline-en" rows="2"></textarea></label></div>
+          <div class="bilingual"><h3>详细介绍</h3><label><span>中文</span><textarea id="profile-about-zh" rows="4"></textarea></label><label><span>English</span><textarea id="profile-about-en" rows="4"></textarea></label></div>
+          <div class="form-grid cols-3"><label><span>中文所在地</span><input id="profile-location-zh" /></label><label><span>English location</span><input id="profile-location-en" /></label><label><span>邮箱</span><input id="profile-email" type="email" /></label></div>
+          <div class="form-grid cols-2"><label><span>中文技能 <small>逗号分隔</small></span><textarea id="profile-skills-zh" rows="3"></textarea></label><label><span>English skills</span><textarea id="profile-skills-en" rows="3"></textarea></label></div>
+        </form>
+        <form id="profile-projects" class="panel profile-pane">
+          <div class="panel-head"><div><p class="eyebrow">PORTFOLIO</p><h2>项目与社交链接</h2></div><button class="primary" type="submit">保存项目</button></div>
+          <p class="form-help">每行一个社交链接，格式为“名称 | URL”。项目用下方 JSON 编辑，可完整控制双语标题、简介、技术栈和链接。</p>
+          <label><span>社交链接</span><textarea id="profile-socials" rows="6" class="code-input"></textarea></label>
+          <label><span>项目数据</span><textarea id="profile-project-json" rows="20" class="code-input"></textarea></label>
+        </form>
+        <form id="profile-cv" class="panel profile-pane">
+          <div class="panel-head"><div><p class="eyebrow">CURRICULUM VITAE</p><h2>简历内容</h2></div><button class="primary" type="submit">保存简历</button></div>
+          <p class="form-help">简历包含中英文简介、经历、教育与技能。这里保留结构化 JSON，避免表单限制你的经历条目数量。</p>
+          <textarea id="cv-json" rows="32" class="code-input"></textarea>
+        </form>
+        <form id="profile-appearance" class="panel profile-pane">
+          <div class="panel-head"><div><p class="eyebrow">SITE DESIGN</p><h2>首页文案与外观</h2></div><button class="primary" type="submit">保存外观</button></div>
+          <div class="bilingual"><h3>首页标识</h3><label><span>中文</span><input id="site-identity-zh" /></label><label><span>English</span><input id="site-identity-en" /></label></div>
+          <div class="bilingual"><h3>首页主标题</h3><label><span>中文</span><input id="site-headline-zh" /></label><label><span>English</span><input id="site-headline-en" /></label></div>
+          <div class="bilingual"><h3>首页简介</h3><label><span>中文</span><textarea id="site-intro-zh" rows="3"></textarea></label><label><span>English</span><textarea id="site-intro-en" rows="3"></textarea></label></div>
+          <div class="bilingual"><h3>首页引语</h3><label><span>中文</span><textarea id="site-quote-zh" rows="2"></textarea></label><label><span>English</span><textarea id="site-quote-en" rows="2"></textarea></label></div>
+          <div class="form-grid cols-4 appearance-fields"><label><span>亮色主题色</span><input id="site-accent" type="color" /></label><label><span>暗色主题色</span><input id="site-accent-dark" type="color" /></label><label><span>圆角（px）</span><input id="site-radius" type="number" min="0" max="32" /></label><label><span>内容宽度（px）</span><input id="site-width" type="number" min="720" max="1280" /></label></div>
+        </form>
+      </section>
+
+      <section class="view" id="view-publish">
+        <div class="publish-grid">
+          <section class="panel"><div class="panel-head"><div><p class="eyebrow">PRE-FLIGHT CHECK</p><h2>发布前检查</h2></div><button id="run-build" class="secondary">运行构建检查</button></div><div class="check-row"><span class="check-icon neutral" id="build-icon">◇</span><div><strong id="build-title">尚未检查</strong><p id="build-description">构建会检查文章字段、Markdown 和页面生成是否正常。</p></div></div><pre id="build-output" class="terminal hidden"></pre></section>
+          <section class="panel"><div class="panel-head"><div><p class="eyebrow">GIT CHANGES</p><h2>选择发布内容</h2></div><button id="reload-git" class="text-btn">刷新</button></div><div id="change-list" class="change-list"></div></section>
+        </div>
+        <section class="panel publish-box"><div><p class="eyebrow">PUBLISH TO GITHUB</p><h2>提交并部署</h2><p>工作台会依次执行构建、Git 提交、同步远端和推送。推送到 main 后 GitHub Actions 会自动部署。</p></div><div class="publish-form"><input id="commit-message" placeholder="提交说明，例如：发布：我的新文章" maxlength="120" /><button id="publish-button" class="primary">发布到 GitHub ↑</button><button id="push-button" class="secondary" title="用于提交已经存在、但上次未能推送的情况">同步已有提交</button></div><pre id="publish-output" class="terminal hidden"></pre></section>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status"></div>
+    <dialog id="confirm-dialog"><form method="dialog"><h2 id="confirm-title">确认操作</h2><p id="confirm-message"></p><div><button value="cancel" class="secondary">取消</button><button value="confirm" class="danger">确认</button></div></form></dialog>
+    <script src="studio.js" type="module"></script>
+  </body>
+</html>

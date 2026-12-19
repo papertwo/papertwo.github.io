@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
+    "studio": "node tools/blog-studio/server.mjs",
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro"

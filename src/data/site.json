@@ -1,0 +1,24 @@
+{
+  "identity": {
+    "zh": "PAPER TWO · 个人博客",
+    "en": "PAPER TWO · PERSONAL BLOG"
+  },
+  "headline": {
+    "zh": "写下思考，留下实践。",
+    "en": "Think clearly. Build thoughtfully."
+  },
+  "intro": {
+    "zh": "关于 Web 开发、工程化与产品实践的长期笔记，也记录那些值得反复琢磨的日常想法。",
+    "en": "An evolving notebook on web development, engineering and product craft, with occasional thoughts worth keeping."
+  },
+  "quote": {
+    "zh": "把解决问题的过程写下来，让一次经验拥有更长的生命。",
+    "en": "Write down how a problem was solved, and one experience can keep giving."
+  },
+  "appearance": {
+    "accent": "#2563eb",
+    "accentDark": "#6ea8fe",
+    "radius": 12,
+    "contentWidth": 960
+  }
+}
